@@ -60,6 +60,7 @@ class CveRecord:
     exploit_ids: list[str] = field(default_factory=list)
     as_of: Optional[str] = None
     seen_in: list[str] = field(default_factory=list)
+    assets: list[str] = field(default_factory=list)  # names from the asset list that match (reason text only)
     warnings: list[str] = field(default_factory=list)
 
     @property

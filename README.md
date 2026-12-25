@@ -148,6 +148,25 @@ It offers `lookup_cve`, `rank_cves`, `cve_history`, `epss_distribution` and `rec
 
 Your reports and your machine are not sent anywhere. Requests carry CVE ids only, plus your NVD key in a header if you set one.
 
+## Asset list (optional)
+
+A CSV that adds the owner and exposure of your hosts to the reason text. Put it in the data folder as `assets.csv`, or pass another file with `rank --assets FILE`. The window and the command line both read it.
+
+```
+name,internet_facing,owner
+db01,yes,Data team
+10.0.0.5,no,
+web-frontend,yes,Web team
+```
+
+- `name` is required: the host name, IP or image name as it appears in your scan.
+- `internet_facing` is optional: `yes`, `no`, or blank for unknown.
+- `owner` is optional.
+
+A finding matches an asset when the name is one whole token in the location the importer recorded (for example `db01:443` for Nessus, or the host in a URL). Matching is text-based and case-insensitive, so a host the report does not name cannot match. A bad file is refused with a message that gives the line; the program then runs without the list and says so.
+
+**The list never changes a priority, a sort order or the `--fail-on` exit code.** It only adds a note such as `asset db01 (internet-facing, owner Data team)` to the reason. The reason for changing the rules is the back-test, and that is not done yet.
+
 ## Settings and logs
 
 On first use the program writes `config.json` into the data folder, with every setting and its default:
@@ -190,7 +209,7 @@ samples/     example reports for every importer
 python -m unittest discover -s tests -t .
 ```
 
-The tests run offline (107 tests). They use fixture data that cover the rules, every importer, the CVSS fallback, replay, change explanations, the decision log, the MCP server, the command line, the CI gate, SARIF, the config file, logging, WAL and retries, cancellation, a 500-CVE report, and the window: real clicks and typing, a background job, cancel, export, and a dark and light theme check. GUI tests are skipped if PySide6 is not installed.
+The tests run offline (125 tests). They use fixture data that cover the rules, every importer, the CVSS fallback, replay, change explanations, the decision log, the MCP server, the command line, the CI gate, SARIF, the config file, logging, WAL and retries, cancellation, a 500-CVE report, and the window: real clicks and typing, a background job, cancel, export, and a dark and light theme check. GUI tests are skipped if PySide6 is not installed.
 
 CI (`.github/workflows/ci.yml`) runs the tests on Windows and Linux with Python 3.10 and 3.13, and builds the Windows program.
 

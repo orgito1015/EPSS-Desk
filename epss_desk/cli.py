@@ -17,6 +17,7 @@ from . import __version__
 from .core import reports
 from .core.cache import default_data_dir, to_json
 from .core.config import ConfigError, load_settings, settings_path
+from .core.assets import AssetError
 from .core.engine import Cancelled, Engine, open_engine, sort_key
 from .core.importers import ImportFailed, collect
 from .core.models import CveRecord, normalize_cve
@@ -141,6 +142,11 @@ def _load_report(args) -> tuple[dict, list[str]]:
 
 def cmd_rank(args) -> int:
     eng = _engine(args)
+    if args.assets:
+        try:
+            eng.use_assets(args.assets)
+        except AssetError as exc:
+            raise SystemExit(f"assets file: {exc}")
     seen, warnings = _load_report(args)
     result = eng.enrich(list(seen), seen_in=seen, as_of=args.as_of, offline=args.offline,
                         refresh=args.refresh, progress=_progress)
@@ -313,6 +319,9 @@ def build_parser() -> argparse.ArgumentParser:
     rk.add_argument("--as-of", help="replay the ranking to this date (YYYY-MM-DD)")
     rk.add_argument("--offline", action="store_true")
     rk.add_argument("--refresh", action="store_true", help="re-fetch CVSS records even if cached")
+    rk.add_argument("--assets", metavar="FILE",
+                    help="asset list CSV (name, internet_facing, owner) for the reason text; "
+                         "default: assets.csv in the data folder if present. Does not change priorities")
     rk.add_argument("--max-priority", type=int, default=5, choices=range(1, 6), help="keep only this priority or higher")
     rk.add_argument("--fail-on", type=int, choices=range(1, 6), metavar="N",
                     help="exit with code 3 if any CVE is at priority N or higher (for CI pipelines)")

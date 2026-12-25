@@ -18,6 +18,7 @@ from pathlib import Path
 
 from ..logsetup import get_logger
 from .cache import Cache, default_data_dir, utc_now
+from .assets import ASSETS_FILE, Asset, AssetError, load_assets, match_assets
 from .config import DEFAULTS, load_settings
 from .models import CveRecord, normalize_cve
 from .priority import Thresholds, assign
@@ -79,7 +80,14 @@ def open_engine(data_dir=None, cancel_event: Optional[threading.Event] = None,
     Reads config.json from the data folder and creates the cache there if needed."""
     folder = Path(data_dir) if data_dir else default_data_dir()
     settings = load_settings(folder)
-    return Engine(Cache(folder), http=http, settings=settings, cancel_event=cancel_event)
+    engine = Engine(Cache(folder), http=http, settings=settings, cancel_event=cancel_event)
+    default_assets = folder / ASSETS_FILE
+    if default_assets.exists():
+        try:
+            engine.use_assets(default_assets)
+        except AssetError as exc:
+            engine.asset_warnings.append(f"{ASSETS_FILE} not applied: {exc}")
+    return engine
 
 
 def sort_key(rec: CveRecord) -> tuple:
@@ -132,6 +140,14 @@ class Engine:
         # NVD allows 50 requests per 30 s with a key, 5 without. Waiting ends early on cancel.
         self.nvd_limiter = RateLimiter(interval, wake=self._cancel)
         self.warnings: list[str] = []
+        self.assets: dict[str, Asset] = {}
+        self.asset_warnings: list[str] = []
+
+    def use_assets(self, path: Path | str) -> int:
+        """Load an asset list for the reason text. Returns how many assets were read.
+        Raises AssetError if the file cannot be used; the previous list is kept then."""
+        self.assets = load_assets(path)
+        return len(self.assets)
 
     # --- cancellation and progress -------------------------------------------
 
@@ -220,7 +236,7 @@ class Engine:
         progress: Progress = None,
     ) -> Result:
         """Score each CVE. With as_of, EPSS and KEV are shown as they were on that date."""
-        self.warnings = []
+        self.warnings = list(self.asset_warnings)
         seen_in = seen_in or {}
         unique: list[str] = []
         invalid: list[str] = []
@@ -393,6 +409,11 @@ class Engine:
         if exploits:
             # Shown for the analyst; deliberately not part of the priority rules until it is validated.
             rec.reason += f"; public exploits: {len(exploits)} (EDB {', '.join(rec.exploit_ids[:3])})"
+        # Asset notes explain the finding; like the exploit count, they never change the priority.
+        matched = match_assets(rec.seen_in, self.assets)
+        if matched:
+            rec.assets = [a.name for a in matched]
+            rec.reason += "; " + "; ".join(a.describe() for a in matched)
         return rec
 
     # --- history and distribution -------------------------------------------
