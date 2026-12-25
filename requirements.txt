@@ -1,0 +1,3 @@
+# Command line and MCP server need no third-party packages.
+# The window needs PySide6:
+PySide6>=6.6

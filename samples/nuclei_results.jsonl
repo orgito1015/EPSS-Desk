@@ -1,0 +1,2 @@
+{"template-id":"log4j-rce-detect","matched-at":"https://app.example.test/login","info":{"name":"Log4j RCE","severity":"critical","classification":{"cve-id":["CVE-2021-44228"]}}}
+{"template-id":"tech-detect","matched-at":"https://app.example.test/","info":{"name":"Tech detect","severity":"info"}}

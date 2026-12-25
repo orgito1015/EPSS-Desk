@@ -1,0 +1,8 @@
+Vulnerability scan - web tier - example data
+Scanner notes:
+  10.0.0.12  Apache Log4j2 JNDI RCE            CVE-2021-44228  (critical)
+  10.0.0.12  libwebp heap overflow             CVE-2023-4863   (high)
+  10.0.0.20  Old RDP service                   CVE-2019-0708
+  10.0.0.31  Minor information disclosure      CVE-2010-0001
+  10.0.0.40  Unknown vendor finding            CVE-2024-0001
+Duplicate line: CVE-2021-44228 also reported by a second scanner.

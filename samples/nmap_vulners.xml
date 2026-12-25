@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" version="7.94">
+<host><address addr="10.0.0.5" addrtype="ipv4"/>
+<ports><port protocol="tcp" portid="443"><state state="open"/><service name="https" product="Apache httpd" version="2.4.49"/>
+<script id="vulners" output="cpe:/a:apache:http_server:2.4.49
+        CVE-2021-41773  7.5  https://vulners.com/cve/CVE-2021-41773">
+<table><elem key="id">CVE-2021-41773</elem></table>
+</script></port>
+<port protocol="tcp" portid="3389"><state state="open"/><service name="ms-wbt-server"/>
+<script id="vulners" output="CVE-2019-0708  10.0  https://vulners.com/cve/CVE-2019-0708">
+<table><elem key="id">CVE-2019-0708</elem></table>
+</script></port></ports></host>
+</nmaprun>

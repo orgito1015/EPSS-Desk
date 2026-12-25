@@ -1,0 +1,4 @@
+IP,Port,QID,Title,Severity,CVE ID,Threat,Solution
+10.0.0.50,443,38173,SSL Certificate - Signature Verification Failed,4,,No threat.,Replace the certificate
+10.0.0.51,3389,105268,Remote Desktop Vulnerability,5,CVE-2019-0708,Remote code execution in RDP.,Install the May 2019 update
+10.0.0.52,80,11827,Old Web Server,3,CVE-2023-4863,libwebp heap overflow.,Update libwebp

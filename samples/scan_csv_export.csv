@@ -1,0 +1,4 @@
+host,port,finding,cve,severity
+10.0.0.12,443,Log4j RCE,CVE-2021-44228,critical
+10.0.0.12,443,libwebp overflow,CVE-2023-4863,high
+10.0.0.31,80,Info disclosure,CVE-2010-0001,low

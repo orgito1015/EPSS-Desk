@@ -1,0 +1,4 @@
+Plugin ID,CVE,CVSS V2 Base Score,Risk,Host,Protocol,Port,Name,Synopsis,Solution
+156860,CVE-2021-44228,10.0,Critical,10.0.0.12,tcp,8080,Apache Log4j 2 < 2.15.0 RCE,The remote host contains a vulnerable Log4j library,Upgrade to Log4j 2.15.0 or later
+33850,"CVE-2010-0001,CVE-2010-0002",7.5,High,10.0.0.31,tcp,443,Example Service Multiple Issues,Multiple issues found,Apply the vendor patch
+99999,,0.0,Info,10.0.0.40,tcp,22,SSH server banner,No CVE on this finding,None
